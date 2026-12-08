@@ -1,7 +1,6 @@
-
 use crate::{
-    axioms::Axiom,
     annotations::{Annotation, HasAnnotations},
+    axioms::Axiom,
     expressions::{ClassExpression, DataPropertyExpression},
     fmt::DisplayPretty,
     ranges::DataRange,
@@ -10,7 +9,6 @@ use strum::{EnumIs, EnumTryAs};
 
 #[cfg(not(feature = "std"))]
 use alloc::vec::Vec;
-
 
 // ------------------------------------------------------------------------------------------------
 // Public Types ❯ Data Property Axioms
@@ -206,7 +204,6 @@ impl_from_for_variant!(Axiom, DataPropertyAxiom ( from FunctionalDataProperty ) 
 impl_from_for_variant!(Axiom, DataPropertyAxiom ( from DataPropertyDomain ) );
 impl_from_for_variant!(Axiom, DataPropertyAxiom ( from DataPropertyRange ) );
 
-
 // ------------------------------------------------------------------------------------------------
 
 impl_display_pretty!(
@@ -217,7 +214,10 @@ impl_display_pretty!(
 impl_has_annotations!(SubDataPropertyOf, axiom_annotations);
 
 impl SubDataPropertyOf {
-    pub fn new<DPE1, DPE2>(sub_data_property_expression: DPE1, super_data_property_expression: DPE2) -> Self 
+    pub fn new<DPE1, DPE2>(
+        sub_data_property_expression: DPE1,
+        super_data_property_expression: DPE2,
+    ) -> Self
     where
         DPE1: Into<DataPropertyExpression>,
         DPE2: Into<DataPropertyExpression>,
@@ -233,7 +233,7 @@ impl SubDataPropertyOf {
         axiom_annotations: IA,
         sub_data_property_expression: DPE1,
         super_data_property_expression: DPE2,
-    ) -> Self 
+    ) -> Self
     where
         IA: IntoIterator<Item = Annotation>,
         DPE1: Into<DataPropertyExpression>,
@@ -259,20 +259,17 @@ impl_display_pretty!(
 impl_has_annotations!(DisjointDataProperties, axiom_annotations);
 
 impl DisjointDataProperties {
-    pub fn new<IDPE>(data_property_expressions: IDPE) -> Self 
+    pub fn new<IDPE>(data_property_expressions: IDPE) -> Self
     where
         IDPE: IntoIterator<Item = DataPropertyExpression>,
     {
-        Self::new_with_annotations(
-            Vec::default(),
-            data_property_expressions,
-        )
+        Self::new_with_annotations(Vec::default(), data_property_expressions)
     }
 
     pub fn new_with_annotations<IA, IDPE>(
         axiom_annotations: IA,
         data_property_expressions: IDPE,
-    ) -> Self 
+    ) -> Self
     where
         IA: IntoIterator<Item = Annotation>,
         IDPE: IntoIterator<Item = DataPropertyExpression>,
@@ -300,20 +297,17 @@ impl_display_pretty!(
 impl_has_annotations!(EquivalentDataProperties, axiom_annotations);
 
 impl EquivalentDataProperties {
-    pub fn new<IDPE>(data_property_expressions: IDPE) -> Self 
+    pub fn new<IDPE>(data_property_expressions: IDPE) -> Self
     where
         IDPE: IntoIterator<Item = DataPropertyExpression>,
     {
-        Self::new_with_annotations(
-            Vec::default(),
-            data_property_expressions,
-        )
+        Self::new_with_annotations(Vec::default(), data_property_expressions)
     }
 
     pub fn new_with_annotations<IA, IDPE>(
         axiom_annotations: IA,
         data_property_expressions: IDPE,
-    ) -> Self 
+    ) -> Self
     where
         IA: IntoIterator<Item = Annotation>,
         IDPE: IntoIterator<Item = DataPropertyExpression>,
@@ -341,20 +335,17 @@ impl_display_pretty!(
 impl_has_annotations!(FunctionalDataProperty, axiom_annotations);
 
 impl FunctionalDataProperty {
-    pub fn new<DPE>(data_property_expression: DPE) -> Self 
+    pub fn new<DPE>(data_property_expression: DPE) -> Self
     where
         DPE: Into<DataPropertyExpression>,
     {
-        Self::new_with_annotations(
-            Vec::default(),
-            data_property_expression,
-        )
+        Self::new_with_annotations(Vec::default(), data_property_expression)
     }
 
     pub fn new_with_annotations<IA, DPE>(
         axiom_annotations: IA,
         data_property_expression: DPE,
-    ) -> Self 
+    ) -> Self
     where
         IA: IntoIterator<Item = Annotation>,
         DPE: Into<DataPropertyExpression>,
@@ -378,23 +369,19 @@ impl_display_pretty!(
 impl_has_annotations!(DataPropertyDomain, axiom_annotations);
 
 impl DataPropertyDomain {
-    pub fn new<DPE, CE>(data_property_expression: DPE, domain: CE) -> Self 
+    pub fn new<DPE, CE>(data_property_expression: DPE, domain: CE) -> Self
     where
         DPE: Into<DataPropertyExpression>,
         CE: Into<ClassExpression>,
     {
-        Self::new_with_annotations(
-            Vec::default(),
-            data_property_expression,
-            domain,
-        )
+        Self::new_with_annotations(Vec::default(), data_property_expression, domain)
     }
 
     pub fn new_with_annotations<IA, DPE, CE>(
         axiom_annotations: IA,
         data_property_expression: DPE,
         domain: CE,
-    ) -> Self 
+    ) -> Self
     where
         IA: IntoIterator<Item = Annotation>,
         DPE: Into<DataPropertyExpression>,
@@ -403,7 +390,7 @@ impl DataPropertyDomain {
         Self {
             axiom_annotations: axiom_annotations.into_iter().collect(),
             data_property_expression: data_property_expression.into(),
-            domain: domain.into()
+            domain: domain.into(),
         }
     }
 
@@ -420,23 +407,19 @@ impl_display_pretty!(
 impl_has_annotations!(DataPropertyRange, axiom_annotations);
 
 impl DataPropertyRange {
-    pub fn new<DPE, DR>(data_property_expression: DPE, range: DR) -> Self 
+    pub fn new<DPE, DR>(data_property_expression: DPE, range: DR) -> Self
     where
         DPE: Into<DataPropertyExpression>,
         DR: Into<DataRange>,
     {
-        Self::new_with_annotations(
-            Vec::default(),
-            data_property_expression,
-            range,
-        )
+        Self::new_with_annotations(Vec::default(), data_property_expression, range)
     }
 
     pub fn new_with_annotations<IA, DPE, DR>(
         axiom_annotations: IA,
         data_property_expression: DPE,
         range: DR,
-    ) -> Self 
+    ) -> Self
     where
         IA: IntoIterator<Item = Annotation>,
         DPE: Into<DataPropertyExpression>,
@@ -445,7 +428,7 @@ impl DataPropertyRange {
         Self {
             axiom_annotations: axiom_annotations.into_iter().collect(),
             data_property_expression: data_property_expression.into(),
-            range: range.into()
+            range: range.into(),
         }
     }
 

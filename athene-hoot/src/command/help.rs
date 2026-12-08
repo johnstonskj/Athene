@@ -1,6 +1,6 @@
 use std::process::ExitCode;
 
-use athene_owlapi::help::get_help_content;
+use athene_help::get_help_content;
 use rdftk_iri::Name;
 use termimad::MadSkin;
 

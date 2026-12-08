@@ -1,0 +1,38 @@
+[package]
+name = "athene-help"
+description = """
+This package provides a Rust API for retrieving help text for the OWL Functional Syntax.
+"""
+version = "0.1.0"
+publish = true
+
+edition.workspace = true
+repository.workspace = true
+homepage.workspace = true
+license.workspace = true
+
+[package.metadata.docs.rs]
+targets = ["x86_64-unknown-linux-gnu"]
+
+[features]
+default = ["std"]
+
+## This feature implies the presence of the Rust standard library. If not present
+## the `no_std` configuration attribute is set.
+std = ["serde/std", "toml/std"]
+
+[dependencies]
+athene-owlapi = { path = "../athene-owlapi", version = "0.1.0" }
+document-features = "0.2"
+rdftk_iri = "0.4"
+serde = { version = "1.0", default-features = false, features = [
+    "alloc",
+    "derive",
+] }
+toml = { version = "1.1", default-features = false, features = [
+    "parse",
+    "serde",
+] }
+
+[lints]
+workspace = true

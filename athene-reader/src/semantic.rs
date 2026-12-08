@@ -3,6 +3,13 @@
 //!
 
 use crate::{
+    ast::{
+        IriRef, LiteralSyntax, PrefixedIriRef, Span, SyntaxDocument, SyntaxNode, SyntaxNodeKind,
+    },
+    error::ReaderError,
+    reporter::Reporter,
+};
+use athene_owlapi::{
     Import, Ontology, OntologyDocument,
     annotations::{Annotation, AnnotationValue},
     axioms::{
@@ -50,13 +57,6 @@ use crate::{
     ranges::{
         DataComplementOf, DataIntersectionOf, DataOneOf, DataRange, DataUnionOf,
         DatatypeRestriction, FacetRestriction,
-    },
-    reader::{
-        ast::{
-            IriRef, LiteralSyntax, PrefixedIriRef, Span, SyntaxDocument, SyntaxNode, SyntaxNodeKind,
-        },
-        error::ReaderError,
-        reporter::Reporter,
     },
     reserved_prefix_map,
     syntax::FN_PREFIX,
@@ -153,25 +153,19 @@ impl Converter {
                 }
             }
             Some(IriRef::Namespace(None)) => None,
-            _ => return Ok(()), /* TODO: this has to be an error */
+            _ => return Err(reporter.invalid_argument_type(args.first().unwrap(), &["prefixName"])), /* TODO: this has to be an error */
         };
-        // TODO: check for "="!
+
         let iri: Iri = match args.get(2).and_then(|n| n.try_as_iri_ref()) {
             Some(IriRef::Full(iri_str)) => {
                 let iri = self.parse_iri(iri_str, node.span, reporter)?;
-                println!(
-                    "MATCH? {iri:?} in {:?}",
-                    reserved_values.iris().collect::<Vec<_>>()
-                );
                 if reserved_values.iris().find(|s| *s == &iri).is_some() {
-                    return Err(
-                        reporter.using_reserved_iri(iri_str, self.semantic_args_of(node)[2].span)
-                    );
-                } else {
-                    iri.clone()
+                    let _ =
+                        reporter.using_reserved_iri(iri_str, self.semantic_args_of(node)[2].span);
                 }
+                iri.clone()
             }
-            _ => return Ok(()), /* TODO: this has to be an error */
+            _ => return Err(reporter.invalid_argument_type(args.get(2).unwrap(), &["IRI"])),
         };
         match prefix_key {
             None => self.prefixes.set_default_namespace(iri),

@@ -1,8 +1,7 @@
-
 use crate::{
-    axioms::Axiom,
     annotations::{Annotation, HasAnnotations},
-    entities::{ Individual},
+    axioms::Axiom,
+    entities::Individual,
     expressions::{ClassExpression, DataPropertyExpression, ObjectPropertyExpression},
     fmt::DisplayPretty,
     literals::Literal,
@@ -11,7 +10,6 @@ use strum::{EnumIs, EnumTryAs};
 
 #[cfg(not(feature = "std"))]
 use alloc::vec::Vec;
-
 
 // ------------------------------------------------------------------------------------------------
 // Public Types ❯ Assertion
@@ -246,20 +244,14 @@ impl_display_pretty!(SameIndividual( @list axiom_annotations, @list individuals 
 impl_has_annotations!(SameIndividual, axiom_annotations);
 
 impl SameIndividual {
-    pub fn new<II>(individuals: II) -> Self 
+    pub fn new<II>(individuals: II) -> Self
     where
         II: IntoIterator<Item = Individual>,
     {
-        Self::new_with_annotations(
-            Vec::default(),
-            individuals,
-        )
+        Self::new_with_annotations(Vec::default(), individuals)
     }
 
-    pub fn new_with_annotations<IA, II>(
-        axiom_annotations: IA,
-        individuals: II,
-    ) -> Self 
+    pub fn new_with_annotations<IA, II>(axiom_annotations: IA, individuals: II) -> Self
     where
         IA: IntoIterator<Item = Annotation>,
         II: IntoIterator<Item = Individual>,
@@ -285,20 +277,14 @@ impl_display_pretty!(DifferentIndividuals( @list axiom_annotations, @list indivi
 impl_has_annotations!(DifferentIndividuals, axiom_annotations);
 
 impl DifferentIndividuals {
-    pub fn new<II>(individuals: II) -> Self 
+    pub fn new<II>(individuals: II) -> Self
     where
         II: IntoIterator<Item = Individual>,
     {
-        Self::new_with_annotations(
-            Vec::default(),
-            individuals,
-        )
+        Self::new_with_annotations(Vec::default(), individuals)
     }
 
-    pub fn new_with_annotations<IA, II>(
-        axiom_annotations: IA,
-        individuals: II,
-    ) -> Self 
+    pub fn new_with_annotations<IA, II>(axiom_annotations: IA, individuals: II) -> Self
     where
         IA: IntoIterator<Item = Annotation>,
         II: IntoIterator<Item = Individual>,
@@ -324,23 +310,19 @@ impl_display_pretty!(ClassAssertion( @list axiom_annotations, individual, class_
 impl_has_annotations!(ClassAssertion, axiom_annotations);
 
 impl ClassAssertion {
-    pub fn new<CE, I>(class_expression: CE, individual: I) -> Self 
+    pub fn new<CE, I>(class_expression: CE, individual: I) -> Self
     where
         CE: Into<ClassExpression>,
         I: Into<Individual>,
     {
-        Self::new_with_annotations(
-            Vec::default(),
-            class_expression,
-            individual,
-        )
+        Self::new_with_annotations(Vec::default(), class_expression, individual)
     }
 
     pub fn new_with_annotations<IA, CE, I>(
         axiom_annotations: IA,
         class_expression: CE,
         individual: I,
-    ) -> Self 
+    ) -> Self
     where
         IA: IntoIterator<Item = Annotation>,
         CE: Into<ClassExpression>,
@@ -368,7 +350,11 @@ impl_display_pretty!(
 impl_has_annotations!(ObjectPropertyAssertion, axiom_annotations);
 
 impl ObjectPropertyAssertion {
-    pub fn new<OPE, I1, I2>(object_property_expression: OPE, source_individual: I1, target_individual: I2) -> Self 
+    pub fn new<OPE, I1, I2>(
+        object_property_expression: OPE,
+        source_individual: I1,
+        target_individual: I2,
+    ) -> Self
     where
         OPE: Into<ObjectPropertyExpression>,
         I1: Into<Individual>,
@@ -387,7 +373,7 @@ impl ObjectPropertyAssertion {
         object_property_expression: OPE,
         source_individual: I1,
         target_individual: I2,
-    ) -> Self 
+    ) -> Self
     where
         IA: IntoIterator<Item = Annotation>,
         OPE: Into<ObjectPropertyExpression>,
@@ -417,7 +403,11 @@ impl_display_pretty!(
 impl_has_annotations!(NegativeObjectPropertyAssertion, axiom_annotations);
 
 impl NegativeObjectPropertyAssertion {
-    pub fn new<OPE, I1, I2>(object_property_expression: OPE, source_individual: I1, target_individual: I2) -> Self 
+    pub fn new<OPE, I1, I2>(
+        object_property_expression: OPE,
+        source_individual: I1,
+        target_individual: I2,
+    ) -> Self
     where
         OPE: Into<ObjectPropertyExpression>,
         I1: Into<Individual>,
@@ -436,7 +426,7 @@ impl NegativeObjectPropertyAssertion {
         object_property_expression: OPE,
         source_individual: I1,
         target_individual: I2,
-    ) -> Self 
+    ) -> Self
     where
         IA: IntoIterator<Item = Annotation>,
         OPE: Into<ObjectPropertyExpression>,
@@ -466,7 +456,11 @@ impl_display_pretty!(
 impl_has_annotations!(DataPropertyAssertion, axiom_annotations);
 
 impl DataPropertyAssertion {
-    pub fn new<DPE, I, V>(data_property_expression: DPE, source_individual: I, target_value: V) -> Self 
+    pub fn new<DPE, I, V>(
+        data_property_expression: DPE,
+        source_individual: I,
+        target_value: V,
+    ) -> Self
     where
         DPE: Into<DataPropertyExpression>,
         I: Into<Individual>,
@@ -485,7 +479,7 @@ impl DataPropertyAssertion {
         data_property_expression: DPE,
         source_individual: I,
         target_value: V,
-    ) -> Self 
+    ) -> Self
     where
         IA: IntoIterator<Item = Annotation>,
         DPE: Into<DataPropertyExpression>,
@@ -515,7 +509,11 @@ impl_display_pretty!(
 impl_has_annotations!(NegativeDataPropertyAssertion, axiom_annotations);
 
 impl NegativeDataPropertyAssertion {
-    pub fn new<DPE, I, V>(data_property_expression: DPE, source_individual: I, target_value: V) -> Self 
+    pub fn new<DPE, I, V>(
+        data_property_expression: DPE,
+        source_individual: I,
+        target_value: V,
+    ) -> Self
     where
         DPE: Into<DataPropertyExpression>,
         I: Into<Individual>,
@@ -534,7 +532,7 @@ impl NegativeDataPropertyAssertion {
         data_property_expression: DPE,
         source_individual: I,
         target_value: V,
-    ) -> Self 
+    ) -> Self
     where
         IA: IntoIterator<Item = Annotation>,
         DPE: Into<DataPropertyExpression>,

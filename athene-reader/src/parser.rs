@@ -2,7 +2,7 @@
 //!  Stage 1 parser: token stream → [`SyntaxDocument`].
 //!
 
-use crate::reader::{
+use crate::{
     ast::{
         Atom, FunctionNode, IriRef, LiteralSyntax, PrefixedIriRef, Span, SyntaxDocument,
         SyntaxNode, SyntaxNodeKind,
@@ -11,10 +11,7 @@ use crate::reader::{
     lexer::{Lexer, Token, TokenKind},
     reporter::Reporter,
 };
-use core::mem;
-
-#[cfg(not(feature = "std"))]
-use alloc::{format, string::String, vec::Vec};
+use std::{format, mem, string::String, vec::Vec};
 
 // ------------------------------------------------------------------------------------------------
 // Public Types

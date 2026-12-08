@@ -1,3 +1,153 @@
+monorepo_root = true
+
+[monorepo]
+config_roots = ["athene-help", "athene-hoot", "athene-owlapi", "athene-reader"]
+
+[settings]
+lockfile = true
+
 [tools]
-rust = "latest"
+rust = { version = "latest", components = [
+    "rust-src",
+    "clippy-preview",
+], mr_boxington = true }
+mr-boxington = "latest"
+"cargo:cargo-edit" = "latest"
 mdbook = "latest"
+
+[task_templates."check"]
+description = "Check the code for any linting issues using cargo check"
+tags = ["check", "lint"]
+run = "cargo check --all-targets --future-incompat-report --workspace"
+
+[task_templates."clippy"]
+description = "Check the code for any linting issues using cargo clippy"
+tags = ["lint"]
+run = "cargo clippy --no-deps --all-targets"
+
+[task_templates."format"]
+description = "Format the code using cargo fmt"
+tags = ["lint"]
+alias = "fmt"
+run = "cargo fmt --all"
+
+[task_templates."format-check"]
+description = "Check if the code is properly formatted using cargo fmt"
+tags = ["check"]
+alias = "fmt-check"
+run = "cargo fmt --all --check"
+
+[task_templates."build"]
+description = "Build the project using cargo build"
+depends = ["check", "clippy", "format"]
+run = "cargo build"
+
+[task_templates."clean"]
+description = "Clean the project using cargo clean"
+run = "cargo clean"
+
+[task_templates."audit"]
+description = "Audit the project's dependencies for security issues using cargo audit"
+tools."cargo:cargo-audit" = "latest"
+tags = ["dependencies"]
+sources = ["Cargo.toml"]
+run = "cargo audit --file {{config_root | quote}}/Cargo.lock"
+
+[task_templates."outdated"]
+description = "Check for outdated dependencies using cargo outdated"
+tools."cargo:cargo-outdated" = "latest"
+tags = ["dependencies"]
+sources = ["Cargo.toml"]
+run = "cargo outdated --workspace --root-deps-only"
+
+[task_templates."deny-license"]
+description = "Check for denied licenses using cargo deny"
+tools."cargo:cargo-deny" = "latest"
+tags = ["dependencies"]
+alias = "deny"
+sources = ["Cargo.toml"]
+run = "cargo deny check"
+
+[task_templates."nextest-all"]
+description = "Run tests using cargo nextest"
+tags = ["test"]
+depends = ["build"]
+tools."cargo:cargo-nextest" = "latest"
+alias = "nt"
+run = "cargo nextest run --all-targets"
+
+[task_templates."test-all"]
+description = "Run all tests using cargo test"
+tags = ["test"]
+depends = ["build"]
+alias = "test"
+run = "cargo test --all-targets"
+
+[task_templates."coverage"]
+description = "Run all tests, with coverage, using cargo tarpaulin"
+tags = ["test"]
+depends = ["build"]
+tools."cargo:cargo-tarpaulin" = "latest"
+alias = "coverage"
+run = "cargo tarpaulin --all-targets --command test"
+
+[task_templates."flamegraph"]
+description = "Generate a flamegraph for the tests using cargo flamegraph"
+tags = ["test"]
+depends = ["build"]
+tools."cargo:flamegraph" = "latest"
+run = "cargo flamegraph"
+
+[task_templates."readme-lint"]
+description = "Lint all the README.md files in the project using markdownlint-cli2"
+tags = ["lint", "docs"]
+tools.markdownlint-cli2 = "latest"
+run = "markdownlint-cli2 \"**/README.md\""
+
+[task_templates."md-lint"]
+description = "Lint all the documentation files, in 'doc/', using markdownlint-cli2"
+tags = ["lint", "docs"]
+tools.markdownlint-cli2 = "latest"
+run = [{ task = "readme-lint" }, "markdownlint-cli2 \"docs/**/*.md\""]
+
+[task_templates."rustdoc"]
+description = "Generate rustdoc for the project"
+tags = ["docs"]
+run = "cargo rustdoc --lib"
+
+[task_templates."dist-plan"]
+description = "Plan the project for distribution using cargo dist"
+tools."cargo:cargo-dist" = "latest"
+tags = ["release"]
+run = "cargo dist plan"
+
+[task_templates."dist-build"]
+description = "Build the project for distribution using cargo dist"
+tools."cargo:cargo-dist" = "latest"
+tags = ["release"]
+depends = ["test-all"]
+run = "cargo dist build"
+
+[task_templates."release"]
+description = "Release (package, and publish) the project using cargo release"
+tools."cargo:cargo-release" = "latest"
+usage = '''
+arg "<version_or_level>" help="Version string or level"
+'''
+tags = ["release"]
+depends = ["dist-build"]
+run = 'cargo release ${version_or_level}'
+
+[task_templates."pre-commit"]
+description = "Run all tasks that should be executed before committing code"
+run = { tasks = [
+    "check",
+    "clippy",
+    "format-check",
+    "audit",
+    "outdated",
+    "deny-license",
+    "rustdoc",
+    "test-all",
+    "dist-plan",
+] }

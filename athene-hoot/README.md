@@ -17,7 +17,11 @@ Part of the [Athene project](https://athene.github.io).
 
 ## Commands
 
-TBD
+* check        -- Check one or more OWL documents for syntax correctness.
+* statistics   -- Compute statistics for the Ontology in an OWL document.
+* describe     -- Describe an OWL function.
+* completions  -- Generate command completions for a number of shells.
+* help         -- Print this message or the help of the given subcommand(s).
 
 ## License(s)
 

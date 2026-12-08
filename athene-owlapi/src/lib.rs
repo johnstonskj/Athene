@@ -592,10 +592,6 @@ pub mod expressions;
 pub mod fmt;
 pub mod literals;
 pub mod ranges;
-pub mod reader;
 pub mod syntax;
 pub mod things;
 pub mod values;
-
-#[cfg(feature = "help")]
-pub mod help;

@@ -1,5 +1,6 @@
 //! Reader round-trip tests for OWL 2 functional-style syntax.
-use athene_owlapi::{axioms::Axiom, reader::parse_str};
+use athene_owlapi::axioms::Axiom;
+use athene_reader::parse_str;
 
 fn wrap(axiom: &str) -> String {
     format!(

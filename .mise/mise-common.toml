@@ -1,0 +1,60 @@
+
+[tasks."check"]
+extends = "check"
+
+[tasks."clippy"]
+extends = "clippy"
+
+[tasks."format"]
+extends = "format"
+
+[tasks."format-check"]
+extends = "format-check"
+
+[tasks.build]
+extends = "build"
+
+[tasks.clean]
+extends = "clean"
+
+[tasks."audit"]
+extends = "audit"
+
+[tasks."outdated"]
+extends = "outdated"
+
+[tasks."deny-license"]
+extends = "deny-license"
+
+[tasks."nextest-all"]
+extends = "nextest-all"
+
+[tasks."test-all"]
+extends = "test-all"
+
+[tasks."coverage"]
+extends = "coverage"
+
+[tasks."flamegraph"]
+extends = "flamegraph"
+
+[tasks."readme-lint"]
+extends = "readme-lint"
+
+[tasks."md-lint"]
+extends = "md-lint"
+
+[tasks.rustdoc]
+extends = "rustdoc"
+
+[tasks.dist-plan]
+extends = "dist-plan"
+
+[tasks.dist-build]
+extends = "dist-build"
+
+[tasks.release]
+extends = "release"
+
+[tasks.pre-commit]
+extends = "pre-commit"

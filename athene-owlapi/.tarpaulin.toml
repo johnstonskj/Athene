@@ -9,19 +9,14 @@ all-features = true
 # No std, in debug mode
 [no_std]
 no-default-features = true
-features = "alloc"
 
-# Serde feature, in debug mode
-[default_serde]
-features = "serde"
+# Language-Tags feature, in debug mode
+[lang-tags]
+features = "lang-tags"
 
-# URL feature, in debug mode
-[default_url]
-features = "url"
-
-# GeoJSON feature, in debug mode
-[geojson]
-features = "geojson"
+# Date-Time feature, in debug mode
+[date-time]
+features = "date-time"
 
 # Common flag settings.
 [report]

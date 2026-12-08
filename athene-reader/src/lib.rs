@@ -4,13 +4,24 @@
 //! Two public entry points:
 //!
 //! * [`parse_str`] — parse a `&str` directly.
-//! * [`parse_reader`] — buffer an [`std::io::Read`] then parse.
+//! * [`parse_reader`] — buffer an [`std::io::Read`] then parse, available only with 
+//!   the `std` feature flag.
+//!
+//!
+//! ## Feature flags
+#![doc = document_features::document_features!()]
 //!
 
+#![cfg_attr(not(feature = "std"), no_std)]
+
+#[cfg(not(feature = "std"))]
+extern crate alloc;
+
 use crate::{
-    error::ApiError,
-    reader::reporter::{InteractiveReporter, NoOpReporter, Reporter},
+    error::ReaderError,
+    reporter::{InteractiveReporter, NoOpReporter, Reporter},
 };
+use athene_owlapi::{OntologyDocument};
 
 #[cfg(feature = "std")]
 use std::{
@@ -24,7 +35,7 @@ use std::{
 // ------------------------------------------------------------------------------------------------
 
 /// Parse an OWL 2 functional-style syntax document from a string slice.
-pub fn parse_str(input: &str, interactive: bool) -> Result<crate::OntologyDocument, ApiError> {
+pub fn parse_str(input: &str, interactive: bool) -> Result<crate::OntologyDocument, ReaderError> {
     let reporter: Box<dyn Reporter> = if interactive {
         Box::new(InteractiveReporter::default().with_source(String::new(), input.to_string()))
     } else {
@@ -39,7 +50,7 @@ pub fn parse_str(input: &str, interactive: bool) -> Result<crate::OntologyDocume
 pub fn parse_reader<R: Read>(
     mut reader: R,
     interactive: bool,
-) -> Result<crate::OntologyDocument, ApiError> {
+) -> Result<crate::OntologyDocument, ReaderError> {
     let mut buf = String::new();
     reader
         .read_to_string(&mut buf)
@@ -55,7 +66,7 @@ pub fn parse_reader<R: Read>(
 pub fn parse_file<P: AsRef<Path>>(
     file_path: P,
     interactive: bool,
-) -> Result<crate::OntologyDocument, ApiError> {
+) -> Result<crate::OntologyDocument, ReaderError> {
     let file = File::open(file_path.as_ref())?;
     let reader = BufReader::new(file);
     parse_reader(reader, interactive)
@@ -76,4 +87,4 @@ mod semantic;
 
 pub mod ast;
 pub mod error;
-pub use error::ReaderError;
+

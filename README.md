@@ -4,9 +4,19 @@ OWL Tools
 
 ## Crates
 
+* `athene_help`
+* `athene_hoot`
+* `athene_owlapi`
+* `athene_reader`
+
 ## CLI
 
-TBD
+* **Check** -- check ontology document for errors.
+* **Completions** -- produce shell completions for hoot itself.
+* **Describe** -- describe an OWL 2 function.
+* **Document** -- TBD.
+* **Draw** -- TBD.
+* **Statistics** -- display a set of statistics for a given ontology document.
 
 ## UI
 

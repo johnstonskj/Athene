@@ -2,16 +2,14 @@
 //! Stage 1 lexer for the OWL 2 functional-style syntax.
 //!
 use crate::{
-    reader::{
-        ast::{Position, PrefixedIriRef, Span},
-        error::ReaderError,
-        reporter::Reporter,
-    },
-    syntax::{
-        ANONYMOUS_NAMESPACE, DELIM_COMMENT_START, DELIM_FN_ARGS_END, DELIM_FN_ARGS_START,
-        DELIM_IRI_END, DELIM_IRI_START, DELIM_LITERAL_DATATYPE, DELIM_LITERAL_LANGUAGE,
-        DELIM_PREFIX_ASSIGN, DELIM_QUOTED_STRING, NAMESPACE_NAME_SEPARATOR,
-    },
+    ast::{Position, PrefixedIriRef, Span},
+    error::ReaderError,
+    reporter::Reporter,
+};
+use athene_owlapi::syntax::{
+    ANONYMOUS_NAMESPACE, DELIM_COMMENT_START, DELIM_FN_ARGS_END, DELIM_FN_ARGS_START,
+    DELIM_IRI_END, DELIM_IRI_START, DELIM_LITERAL_DATATYPE, DELIM_LITERAL_LANGUAGE,
+    DELIM_PREFIX_ASSIGN, DELIM_QUOTED_STRING, NAMESPACE_NAME_SEPARATOR,
 };
 use strum::{AsRefStr, EnumIs, EnumTryAs};
 

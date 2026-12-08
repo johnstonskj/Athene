@@ -12,8 +12,10 @@ Arguments:
 Options:
       --no-render              If true this will display the raw markdown without using the built-in renderer.
   -v, --verbose...             Increase logging verbosity by one level per occurance
+  -l, --skin-light             If true this will use a default light skin for the rendered markdown
       --quiet...               Decrease logging verbosity by one level per occurance
   -s, --skin-file <SKIN_FILE>  Name of a JSON file containing a termimad serialized skin file [env: TERMIMAD_SKIN_FILE=]
+  -d, --skin-dark              If true his will use a default dark skin for the rendered markdown
       --color <WHEN>           Controls when to use color [default: auto] [possible values: auto, always, never]
   -h, --help                   Print help
 ```
@@ -64,9 +66,15 @@ trademark and document use rules apply.
 
 TBD
 
-## Skin-File Option
+## Skin Options
 
 TBD
+
+* `skin-file` (-s);
+* `skin-light`;
+* `skin-dark`;
+
+### Example Skin File
 
 ```json
 {

@@ -1,13 +1,10 @@
 use crate::{
-    reader::{
-        ReaderError,
-        ast::{Span, SyntaxNode},
-        lexer::Token,
-    },
-    syntax::FN_PREFIX,
-    values::CardinalityConstraint,
+    ReaderError,
+    ast::{Span, SyntaxNode},
+    lexer::Token,
 };
 use ariadne::{Cache, Color, Fmt, Label, Report, ReportKind, Source};
+use athene_owlapi::{syntax::FN_PREFIX, values::CardinalityConstraint};
 use core::fmt::{Debug, Display};
 use rdftk_iri::error::Error as IriError;
 use std::collections::BTreeMap;
@@ -70,7 +67,7 @@ pub(crate) trait Reporter {
         span: Span,
     ) -> ReaderError;
 
-    // invalid_argument_kind
+    fn invalid_argument_type(&self, node: &SyntaxNode, expected: &[&str]) -> ReaderError;
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -130,7 +127,7 @@ macro_rules! impl_reporter_method {
             __error
         }
     };
-}
+ }
 
 // ------------------------------------------------------------------------------------------------
 // Implementations
@@ -214,6 +211,15 @@ impl Reporter for NoOpReporter {
     impl_reporter_method!(
         unexpected_ast_node(node: &SyntaxNode, expected: &[&str])
         => UnexpectedNode {
+            got: format!("{node:?}"),
+            expected: expected.iter().map(|s| s.to_string()).collect(),
+            span: node.span
+        }
+    );
+
+    impl_reporter_method!(
+        invalid_argument_type(node: &SyntaxNode, expected: &[&str])
+        => InvalidArgumentType {
             got: format!("{node:?}"),
             expected: expected.iter().map(|s| s.to_string()).collect(),
             span: node.span
@@ -427,10 +433,7 @@ impl Reporter for InteractiveReporter {
                             )
                             .with_color(COLOR_MATCH_INITIAL),
                     )
-                    .with_note(format!(
-                        "See section 2.4 {} of the OWL 2 Structural Specification and Functional-Style Syntax",
-                        "<https://www.w3.org/TR/owl2-syntax/#IRIs>".fg(COLOR_MATCH_URL)
-                    ))
+                    .with_note(format_section_reference("2.4", "IRIs"))
                     .finish()
             }
         )
@@ -441,18 +444,15 @@ impl Reporter for InteractiveReporter {
         using_reserved_iri(iri: &str, span: Span)
         => (
             | _, code, _: &&str, span: &Span | {
-                Report::build(ReportKind::Error, ("", span.char_range()))
+                Report::build(ReportKind::Warning, ("", span.char_range()))
                     .with_code(code)
-                    .with_message("Cannot use a reserved IRI")
+                    .with_message("Avoid using a reserved IRI")
                     .with_label(
                         Label::new(("", span.char_range()))
-                            .with_message("This IRI may not be used as it is reserved by the OWL specification.")
+                            .with_message("This IRI is declared by default for each document.")
                             .with_color(COLOR_MATCH_INITIAL),
                     )
-                    .with_note(format!(
-                        "See section 2.4 {} of the OWL 2 Structural Specification and Functional-Style Syntax",
-                        "<https://www.w3.org/TR/owl2-syntax/#IRIs>".fg(COLOR_MATCH_URL)
-                    ))
+                    .with_note(format_section_reference("2.4", "IRIs"))
                     .finish()
             }
         )
@@ -471,15 +471,7 @@ impl Reporter for InteractiveReporter {
                     ))
                     .with_color(COLOR_MATCH_INITIAL),
             )
-            .with_note(format!(
-                "Expecting {}{}.",
-                if expected.len() == 1 { "a " } else { "one of " },
-                expected
-                    .iter()
-                    .map(|s| s.fg(COLOR_MATCH_MORE).to_string())
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            ))
+            .with_note(format_expected(expected))
             .finish()
             .eprint(self.sources.clone())
             .unwrap();
@@ -498,19 +490,34 @@ impl Reporter for InteractiveReporter {
                 Label::new(("", node.span.char_range()))
                     .with_message(format!(
                         "This is a node of type {}",
-                        node.kind.as_ref().fg(COLOR_MATCH_INITIAL)
+                        node.node_kind_type_label().fg(COLOR_MATCH_INITIAL)
                     ))
                     .with_color(COLOR_MATCH_INITIAL),
             )
-            .with_note(format!(
-                "Expecting {}{}.",
-                if expected.len() == 1 { "a " } else { "one of " },
-                expected
-                    .iter()
-                    .map(|s| s.fg(COLOR_MATCH_MORE).to_string())
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            ))
+            .with_note(format_expected(expected))
+            .finish()
+            .eprint(self.sources.clone())
+            .unwrap();
+        ReaderError::UnexpectedNode {
+            got: format!("{node:?}"),
+            expected: expected.iter().map(|s| s.to_string()).collect(),
+            span: node.span,
+        }
+    }
+
+    fn invalid_argument_type(&self, node: &SyntaxNode, expected: &[&str]) -> ReaderError {
+        Report::build(ReportKind::Error, ("", node.span.char_range()))
+            .with_code(3)
+            .with_message("Invalid argument type")
+            .with_label(
+                Label::new(("", node.span.char_range()))
+                    .with_message(format!(
+                        "This argument is of type {}",
+                        node.node_kind_type_label().fg(COLOR_MATCH_INITIAL)
+                    ))
+                    .with_color(COLOR_MATCH_INITIAL),
+            )
+            .with_note(format_expected(expected))
             .finish()
             .eprint(self.sources.clone())
             .unwrap();
@@ -525,15 +532,7 @@ impl Reporter for InteractiveReporter {
         Report::build(ReportKind::Error, ("", span.char_range()))
             .with_code(3)
             .with_message("Missing AST Node")
-            .with_note(format!(
-                "Was expecting {}{}.",
-                if expected.len() == 1 { "a " } else { "one of " },
-                expected
-                    .iter()
-                    .map(|s| s.fg(COLOR_MATCH_MORE).to_string())
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            ))
+            .with_note(format_expected(expected))
             .finish()
             .eprint(self.sources.clone())
             .unwrap();
@@ -573,4 +572,39 @@ impl SimpleSourceCache {
         self.sources.insert(id, Source::from(source));
         self
     }
+}
+
+#[inline(always)]
+fn format_section_reference(section: &str, fragment: &str) -> String {
+    format!(
+        "See section {}, {}, of the OWL 2 Structural Specification and Functional-Style Syntax",
+        section.fg(COLOR_MATCH_URL),
+        format!("<https://www.w3.org/TR/owl2-syntax/#{fragment}>").fg(COLOR_MATCH_URL)
+    )
+}
+
+#[inline(always)]
+fn format_expected(expected: &[&str]) -> String {
+    format!(
+        "But was expecting {}.",
+        if expected.len() == 1 {
+            let expected: &str = expected[0];
+            if ['a', 'A', 'e', 'E', 'i', 'I', 'o', 'O', 'u', 'U']
+                .contains(&expected.chars().next().unwrap())
+            {
+                format!("an {expected}")
+            } else {
+                format!("a {expected}")
+            }
+        } else {
+            format!(
+                "one of {}",
+                expected
+                    .iter()
+                    .map(|s| s.fg(COLOR_MATCH_MORE).to_string())
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            )
+        }
+    )
 }

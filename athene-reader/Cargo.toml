@@ -1,0 +1,34 @@
+[package]
+name = "athene-reader"
+description = """
+This package provides a Rust API for reading OWL ontologies in in the Functional Syntax.
+"""
+version = "0.1.0"
+publish = true
+
+edition.workspace = true
+repository.workspace = true
+homepage.workspace = true
+license.workspace = true
+
+[package.metadata.docs.rs]
+targets = ["x86_64-unknown-linux-gnu"]
+
+[features]
+default = ["std"]
+
+## This feature implies the presence of the Rust standard library. If not present
+## the `no_std` configuration attribute is set.
+std = ["athene-owlapi/std", "strum/std", "thiserror/std", "tracing/std"]
+
+[dependencies]
+ariadne = { version = "0.6", features = ["auto-color"] }
+athene-owlapi = { path = "../athene-owlapi", version = "0.1.0" }
+document-features = "0.2"
+rdftk_iri = "0.4"
+strum = { version = "0.28", features = ["derive"] }
+thiserror = { version = "2.0", default-features = false }
+tracing = { version = "0.1", default-features = false }
+
+[lints]
+workspace = true

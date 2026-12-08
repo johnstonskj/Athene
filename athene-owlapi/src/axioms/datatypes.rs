@@ -1,14 +1,12 @@
-
 use crate::{
     annotations::{Annotation, HasAnnotations},
-    entities::{ Datatype},
+    entities::Datatype,
     fmt::DisplayPretty,
     ranges::DataRange,
 };
 
 #[cfg(not(feature = "std"))]
 use alloc::vec::Vec;
-
 
 // ------------------------------------------------------------------------------------------------
 // Public Types ❯ Datatype Definition
@@ -59,23 +57,19 @@ impl_display_pretty!(
 impl_has_annotations!(DatatypeDefinition, axiom_annotations);
 
 impl DatatypeDefinition {
-    pub fn new<DT, DR>(datatype: DT, data_range: DR) -> Self 
+    pub fn new<DT, DR>(datatype: DT, data_range: DR) -> Self
     where
         DT: Into<Datatype>,
         DR: Into<DataRange>,
     {
-        Self::new_with_annotations(
-            Vec::default(),
-            datatype,
-            data_range,
-        )
+        Self::new_with_annotations(Vec::default(), datatype, data_range)
     }
 
     pub fn new_with_annotations<IA, DT, DR>(
         axiom_annotations: IA,
         datatype: DT,
         data_range: DR,
-    ) -> Self 
+    ) -> Self
     where
         IA: IntoIterator<Item = Annotation>,
         DT: Into<Datatype>,

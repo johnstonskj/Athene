@@ -1,8 +1,7 @@
-
 use crate::{
-    axioms::Axiom,
     annotations::{Annotation, AnnotationValue, HasAnnotations},
-    entities::{AnnotationProperty, AnonymousIndividual, },
+    axioms::Axiom,
+    entities::{AnnotationProperty, AnonymousIndividual},
     fmt::DisplayPretty,
 };
 use rdftk_iri::{Iri, Name};
@@ -10,7 +9,6 @@ use strum::{EnumIs, EnumTryAs};
 
 #[cfg(not(feature = "std"))]
 use alloc::vec::Vec;
-
 
 // ------------------------------------------------------------------------------------------------
 // Public Types ❯ Annotation Axioms (10.2)
@@ -186,7 +184,7 @@ impl_display_pretty!(
 impl_has_annotations!(SubAnnotationOf, axiom_annotations);
 
 impl SubAnnotationOf {
-    pub fn new<AP1, AP2>(sub_annotation_property: AP1, super_annotation_property: AP2) -> Self 
+    pub fn new<AP1, AP2>(sub_annotation_property: AP1, super_annotation_property: AP2) -> Self
     where
         AP1: Into<AnnotationProperty>,
         AP2: Into<AnnotationProperty>,
@@ -202,7 +200,7 @@ impl SubAnnotationOf {
         axiom_annotations: IA,
         sub_annotation_property: AP1,
         super_annotation_property: AP2,
-    ) -> Self 
+    ) -> Self
     where
         IA: IntoIterator<Item = Annotation>,
         AP1: Into<AnnotationProperty>,
@@ -236,18 +234,18 @@ impl_display_pretty!(
 impl_has_annotations!(AnnotationPropertyDomain, axiom_annotations);
 
 impl AnnotationPropertyDomain {
-    pub fn new<AP>(annotation_property: AP, domain: Iri) -> Self 
+    pub fn new<AP>(annotation_property: AP, domain: Iri) -> Self
     where
         AP: Into<AnnotationProperty>,
     {
-        Self::new_with_annotations(
-            Vec::default(),
-            annotation_property,
-            domain,
-        )
+        Self::new_with_annotations(Vec::default(), annotation_property, domain)
     }
 
-    pub fn new_with_annotations<IA, AP>(axiom_annotations: IA, annotation_property: AP, domain: Iri) -> Self 
+    pub fn new_with_annotations<IA, AP>(
+        axiom_annotations: IA,
+        annotation_property: AP,
+        domain: Iri,
+    ) -> Self
     where
         IA: IntoIterator<Item = Annotation>,
         AP: Into<AnnotationProperty>,
@@ -280,18 +278,18 @@ impl_display_pretty!(
 impl_has_annotations!(AnnotationPropertyRange, axiom_annotations);
 
 impl AnnotationPropertyRange {
-    pub fn new<AP>(annotation_property: AP, range: Iri) -> Self 
+    pub fn new<AP>(annotation_property: AP, range: Iri) -> Self
     where
         AP: Into<AnnotationProperty>,
     {
-        Self::new_with_annotations(
-            Vec::default(),
-            annotation_property,
-            range,
-        )
+        Self::new_with_annotations(Vec::default(), annotation_property, range)
     }
 
-    pub fn new_with_annotations<IA, AP>(axiom_annotations: IA, annotation_property: AP, range: Iri) -> Self 
+    pub fn new_with_annotations<IA, AP>(
+        axiom_annotations: IA,
+        annotation_property: AP,
+        range: Iri,
+    ) -> Self
     where
         IA: IntoIterator<Item = Annotation>,
         AP: Into<AnnotationProperty>,
@@ -326,7 +324,11 @@ impl_display_pretty!(
 impl_has_annotations!(AnnotationAssertion, axiom_annotations);
 
 impl AnnotationAssertion {
-    pub fn new<AP, AS, AV>(annotation_property: AP, annotation_subject: AS, annotation_value: AV) -> Self 
+    pub fn new<AP, AS, AV>(
+        annotation_property: AP,
+        annotation_subject: AS,
+        annotation_value: AV,
+    ) -> Self
     where
         AP: Into<AnnotationProperty>,
         AS: Into<AnnotationSubject>,
@@ -345,7 +347,7 @@ impl AnnotationAssertion {
         annotation_property: AP,
         annotation_subject: AS,
         annotation_value: AV,
-    ) -> Self 
+    ) -> Self
     where
         IA: IntoIterator<Item = Annotation>,
         AP: Into<AnnotationProperty>,

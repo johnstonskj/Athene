@@ -6,15 +6,12 @@
 //! into the `ApiError`.
 //!
 
-use crate::{reader::error::ReaderError, values::CardinalityConstraintViolation};
+use crate::values::CardinalityConstraintViolation;
 use strum::EnumIs;
 use thiserror::Error;
 
 #[cfg(not(feature = "std"))]
 use alloc::string::String;
-
-#[cfg(feature = "std")]
-use std::io::Error as IoError;
 
 // ------------------------------------------------------------------------------------------------
 // Public Types
@@ -47,15 +44,8 @@ pub enum ApiError {
     #[error("A collection cardinality constraint violation occured; error: {0}")]
     CardinalityConstraintViolation(#[from] CardinalityConstraintViolation),
 
-    #[error("An error occured trying to parse an OWL document; error: {0}")]
-    Reader(#[from] ReaderError),
-
     #[error("An error occured trying to parse a value into type `{0}`; error: {1}, input: '{2}'")]
     ValueParser(&'static str, String, String),
-
-    #[cfg(feature = "std")]
-    #[error("An error occured performing standard I/O; error: {0}")]
-    Io(#[from] IoError),
 }
 
 ///

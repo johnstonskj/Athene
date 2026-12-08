@@ -103,9 +103,24 @@ see_also = ["AnnotationProperty"]
 
 
 [functions.AnnotationProperty]
-section = ""
-description = ""
+section = "5.5"
+description = "*Annotation properties* can be used to provide an annotation for an ontology, axiom, or an IRI. The structure of annotations is further described in Section 10."
+bnf = "AnnotationProperty := IRI"
+long_description = """The annotation properties with the IRIs listed below are available in OWL 2 as built-in annotation properties with a predefined semantics:
 
+* The *rdfs:label* annotation property can be used to provide an IRI with a human-readable label.
+* The *rdfs:comment* annotation property can be used to provide an IRI with a human-readable comment.
+* The *rdfs:seeAlso* annotation property can be used to provide an IRI with another IRI such that the latter provides additional information about the former.
+* The *rdfs:isDefinedBy* annotation property can be used to provide an IRI with another IRI such that the latter provides information about the definition of the former; the way in which this information is provided is not described by this specification.
+* An annotation with the *owl:deprecated* annotation property and the value equal to `"true"^^xsd:boolean` can be used to specify that an IRI is deprecated.
+* The *owl:versionInfo* annotation property can be used to provide an IRI with a string that describes the IRI's version.
+* The *owl:priorVersion* annotation property is described in more detail in Section 3.5.
+* The *owl:backwardCompatibleWith* annotation property is described in more detail in Section 3.5.
+* The *owl:incompatibleWith* annotation property is described in more detail in Section 3.5.
+
+IRIs from the reserved vocabulary other than the ones listed above *must not* be used to identify annotation properties in an OWL 2 DL ontology.
+"""
+see_also = ["Annotation", "AnnotationAssertion"]
 
 [functions.Axiom]
 section = ""
@@ -132,3 +147,83 @@ long_description = """Each IRI I used in an OWL 2 ontology *O* can be, and somet
 * A declaration associates with *I* an entity type — that is, it says whether *I* is used in *O* as a class, datatype, object property, data property, annotation property, an individual, or a combination thereof.
 
 These axioms are nonlogical in the sense that they do not affect the consequences of an OWL 2 ontology."""
+
+
+[functions.NamedIndividual]
+section = "5.6.1"
+description = """*Named individuals* are identified using an IRI. Since they are given an IRI, named individuals are entities.
+
+IRIs from the reserved vocabulary *must not* be used to identify named individuals in an OWL 2 DL ontology."""
+bnf = """NamedIndividual := IRI"""
+long_description = """IRIs from the reserved vocabulary *must not* be used to identify named individuals in an OWL 2 DL ontology."""
+
+
+[functions.AnonymousIndividual]
+section = "5.6.2"
+description = """If an individual is not expected to be used outside a particular ontology, one can use an *anonymous individual*, which is identified by a local node ID rather than a global IRI. Anonymous individuals are analogous to blank nodes in RDF."""
+bnf = """AnonymousIndividual := nodeID"""
+long_description = """Special treatment is required in case anonymous individuals with the same node ID occur in two different ontologies. In particular, these two individuals are structurally equivalent (because they have the same node ID); however, they are not treated as identical in the semantics of OWL 2 (because anonymous individuals are local to an ontology they are used in). The latter is achieved by *standardizing anonymous individuals apart* when constructing the axiom closure of an ontology *O*: if anonymous individuals with the same node ID occur in two different ontologies in the import closure of *O*, then one of these individuals must be replaced in the axiom closure of *O* with a fresh anonymous individual (i.e., an anonymous individual whose node ID is unique in the import closure of *O*)."""
+
+
+[functions.Literal]
+section = "5.7"
+description = """Literals represent data values such as particular strings or integers."""
+bnf = """Literal := typedLiteral | stringLiteralNoLanguage | stringLiteralWithLanguage
+
+typedLiteral := lexicalForm '^^' Datatype
+lexicalForm := quotedString
+stringLiteralNoLanguage := quotedString
+stringLiteralWithLanguage := quotedString languageTag"""
+long_description = """Literals are analogous to typed RDF literals and can also be understood as individuals denoting data values. Each literal consists of a lexical form, which is a string, and a datatype; the datatypes supported in OWL 2 are described in more detail in Section 4. A literal consisting of a lexical form `"abc"` and a datatype identified by the IRI datatypeIRI is written as `"abc"^^`*`datatypeIRI`*. Furthermore, literals whose datatype is *rdf:PlainLiteral* can be abbreviated in functional-style syntax ontology documents as plain RDF literals. These abbreviations are purely syntactic shortcuts and are thus not reflected in the structural specification of OWL 2. The observable behavior of OWL 2 implementation must be as if these shortcuts were expanded during parsing.
+
+* Literals of the form `"abc@"^^rdf:PlainLiteral` should be abbreviated in functional-style syntax ontology documents to `"abc"` whenever possible.
+* Literals of the form `"abc@langTag"^^rdf:PlainLiteral` where `"langTag"` is not empty should be abbreviated in functional-style syntax documents to `"abc"@langTag` whenever possible.
+
+The lexical form of each literal occurring in an OWL 2 DL ontology must belong to the lexical space of the literal's datatype."""
+
+
+[functions.InverseObjectProperty]
+section = "6.1.1"
+description = """An inverse object property expression `ObjectInverseOf( P )` connects an individual `I_1` with `I_2` if and only if the object property `P` connects `I_2` with `I_1`."""
+bnf = """InverseObjectProperty := 'ObjectInverseOf' '(' ObjectProperty ')'"""
+
+
+[functions.DataIntersectionOf]
+section = "7.1"
+description = """An intersection data range `DataIntersectionOf( DR_1 ... DR_n )` contains all tuples of literals that are contained in each data range `DR_i` for `1 ≤ i ≤ n`. All data ranges `DR_i` *must* be of the same arity, and the resulting data range is of that arity as well."""
+bnf = """DataIntersectionOf := 'DataIntersectionOf' '(' DataRange DataRange { DataRange } ')'"""
+
+
+[functions.DataUnionOf]
+section = "7.2"
+description = """A union data range `DataUnionOf( DR_1 ... DR_n )` contains all tuples of literals that are contained in the at least one data range `DR_i` for `1 ≤ i ≤ n`. All data ranges `DR_i` must be of the same arity, and the resulting data range is of that arity as well."""
+bnf = """DataUnionOf := 'DataUnionOf' '(' DataRange DataRange { DataRange } ')'"""
+
+
+[functions.DataComplementOf]
+section = "7.3"
+description = """A complement data range `DataComplementOf( DR )` contains all tuples of literals that are not contained in the data range `DR`. The resulting data range has the arity equal to the arity of `DR`."""
+bnf = """DataComplementOf := 'DataComplementOf' '(' DataRange ')'"""
+
+
+[functions.DataOneOf]
+section = "7.4"
+description = """An enumeration of literals DataOneOf( lt1 ... ltn ) contains exactly the explicitly specified literals lti with 1 ≤ i ≤ n. The resulting data range has arity one."""
+bnf = """DataOneOf := 'DataOneOf' '(' Literal { Literal } ')'"""
+
+
+[functions.DatatypeRestriction]
+section = "7.5"
+description = """A datatype restriction `DatatypeRestriction( DT F_1 lt_1 ... F_n lt_n )` consists of a unary datatype `DT` and `n` pairs `( F_i , lt_i )`. The resulting data range is unary and is obtained by restricting the value space of `DT` according to the semantics of all `( F_i , v`-i ) (multiple pairs are interpreted conjunctively), where `v_i` are the data values of the literals `lt_i`."""
+bnf = """DatatypeRestriction := 'DatatypeRestriction' '(' Datatype constrainingFacet restrictionValue { constrainingFacet restrictionValue } ')'
+
+constrainingFacet := IRI
+restrictionValue := Literal"""
+long_description = """In an OWL 2 DL ontology, each pair `( F_i , v_i )` must be contained in the facet space of `DT` (see Section 4)."""
+
+
+[functions.Example]
+section = ""
+description = """"""
+bnf = """"""
+long_description = """"""

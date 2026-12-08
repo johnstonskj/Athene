@@ -100,8 +100,16 @@ pub(crate) struct CmdFunctionHelp {
     #[arg(long, default_value_t = false)]
     no_render: bool,
 
-    /// Name of a JSON file containing a termimad serialized skin file.
-    #[arg(long, short = 's', env = "TERMIMAD_SKIN_FILE")]
+    /// If true this will use a default light skin for the rendered markdown.
+    #[arg(long, short = 'l', default_value_t = false, group = "skin")]
+    skin_light: bool,
+
+    /// If true his will use a default dark skin for the rendered markdown.
+    #[arg(long, short = 'd', default_value_t = false, group = "skin")]
+    skin_dark: bool,
+
+    /// Name of a JSON file containing a termimad serialized skin file to use for the rendered markdown.
+    #[arg(long, short = 's', env = "TERMIMAD_SKIN_FILE", group = "skin")]
     skin_file: Option<PathBuf>,
 
     /// The name of the function to describe.
@@ -206,7 +214,11 @@ impl OnceCommand for CmdFunctionHelp {
     type Error = CliError;
 
     fn execute(self) -> Result<Self::Output, Self::Error> {
-        let skin: MadSkin = if let Some(skin_file) = self.skin_file {
+        let skin: MadSkin = if self.skin_light {
+            MadSkin::default_light()
+        } else if self.skin_dark {
+            MadSkin::default_dark()
+        } else if let Some(skin_file) = self.skin_file {
             let file = File::open(skin_file)?;
             let reader = BufReader::new(file);
             serde_json::from_reader(reader)?

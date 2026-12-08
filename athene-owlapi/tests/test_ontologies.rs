@@ -123,9 +123,9 @@ fn test_ontology_version_without_ontology_iri_error() {
 fn test_simple_ontology_with_declaration() {
     let example = Ontology::builder()
         .ontology_iri(Iri::from_str("http://www.example.com/ex-ontology/").unwrap())
-        .declaration(Declaration::new(
-            Class::new(Iri::from_str("http://www.example.com/ex-ontology/Car").unwrap()),
-        ))
+        .declaration(Declaration::new(Class::new(
+            Iri::from_str("http://www.example.com/ex-ontology/Car").unwrap(),
+        )))
         .build()
         .unwrap();
 

@@ -4,7 +4,7 @@
 
 use core::fmt;
 use std::ops::Range;
-use strum::{AsRefStr, EnumIs, EnumTryAs};
+use strum::{AsRefStr, Display, EnumIs, EnumTryAs};
 
 #[cfg(not(feature = "std"))]
 use alloc::{string::String, vec::Vec};
@@ -46,13 +46,15 @@ pub struct PrefixedIriRef {
 }
 
 /// An IRI reference as it appears in source text, before prefix expansion.
-#[derive(Clone, Debug, PartialEq, EnumIs, EnumTryAs)]
+#[derive(Clone, Debug, PartialEq, AsRefStr, EnumIs, EnumTryAs, Display)]
 pub enum IriRef {
     /// `<http://example.org/>`
+    #[strum(serialize = "IRI")]
     Full(String),
     /// `owl:Thing` or `:local`
     Prefixed(PrefixedIriRef),
     /// `owl:` or `:` — prefix name without a local part, used in `Prefix(…)` declarations.
+    #[strum(serialize = "prefixName")]
     Namespace(Option<String>),
 }
 
@@ -77,7 +79,7 @@ pub struct LiteralSyntax {
 // ------------------------------------------------------------------------------------------------
 
 /// A terminal (leaf) value in the syntactic tree.
-#[derive(Clone, Debug, PartialEq, EnumIs, EnumTryAs)]
+#[derive(Clone, Debug, PartialEq, AsRefStr, EnumIs, EnumTryAs, Display)]
 pub enum Atom {
     Iri(IriRef),
     /// Blank-node identifier: `_:name`.
@@ -101,7 +103,7 @@ pub struct FunctionNode {
 }
 
 /// The kind of a node in the Stage 1 syntactic tree.
-#[derive(Clone, Debug, PartialEq, EnumIs, EnumTryAs, AsRefStr)]
+#[derive(Clone, Debug, PartialEq, AsRefStr, EnumIs, EnumTryAs, Display)]
 pub enum SyntaxNodeKind {
     /// A line comment — text after `#`, trimmed.
     Comment(String),
@@ -228,6 +230,27 @@ impl SyntaxNode {
         match &self.kind {
             SyntaxNodeKind::Atom(v) => v.try_as_node_id_ref(),
             _ => None,
+        }
+    }
+
+    pub fn node_kind_type_label(&self) -> &str {
+        match &self.kind {
+            SyntaxNodeKind::Atom(atom) => atom.node_kind_type_label(),
+            SyntaxNodeKind::Comment(comment) => comment.as_ref(),
+            SyntaxNodeKind::Function(_) => "Function",
+        }
+    }
+}
+
+// ------------------------------------------------------------------------------------------------
+// Implementations ❯ Atom
+// ------------------------------------------------------------------------------------------------
+
+impl Atom {
+    pub fn node_kind_type_label(&self) -> &str {
+        match self {
+            Self::Iri(iri) => iri.as_ref(),
+            _ => self.as_ref(),
         }
     }
 }

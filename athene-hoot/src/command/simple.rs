@@ -7,12 +7,12 @@ use athene_owlapi::{
         ObjectPropertyAxiom,
     },
     entities::Entity,
-    reader,
     syntax::{
         FN_ANNOTATION, FN_ANNOTATION_PROPERTY, FN_CLASS, FN_DATA_PROPERTY, FN_DATATYPE,
         FN_DECLARATION, FN_IMPORT, FN_NAMED_INDIVIDUAL, FN_OBJECT_PROPERTY,
     },
 };
+use athene_reader as reader;
 use rdftk_iri::Iri;
 use std::{collections::HashSet, path::PathBuf, process::ExitCode};
 

@@ -1,4 +1,4 @@
-use athene_owlapi::reader::parse_reader;
+use athene_reader::parse_reader;
 use std::{fs::File, io::BufReader};
 
 macro_rules! make_test_case {

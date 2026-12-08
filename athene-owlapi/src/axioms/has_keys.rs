@@ -1,4 +1,3 @@
-
 use crate::{
     annotations::{Annotation, HasAnnotations},
     expressions::{ClassExpression, DataPropertyExpression, ObjectPropertyExpression},
@@ -7,7 +6,6 @@ use crate::{
 
 #[cfg(not(feature = "std"))]
 use alloc::vec::Vec;
-
 
 // ------------------------------------------------------------------------------------------------
 // Public Types ❯ Has Key
@@ -58,7 +56,11 @@ impl_display_pretty!(
 impl_has_annotations!(HasKey, axiom_annotations);
 
 impl HasKey {
-    pub fn new<CE, IOPE, IDPE>(class_expression: CE, object_property_expressions: IOPE, data_property_expressions: IDPE) -> Self
+    pub fn new<CE, IOPE, IDPE>(
+        class_expression: CE,
+        object_property_expressions: IOPE,
+        data_property_expressions: IDPE,
+    ) -> Self
     where
         CE: Into<ClassExpression>,
         IOPE: IntoIterator<Item = ObjectPropertyExpression>,

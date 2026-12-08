@@ -1,0 +1,4 @@
+Prefix( <http://example.org/replication-data-factory/> = <http://example.org/replication-data-factory/> )
+Ontology(
+    <http://example.org/replication-data-factory/Ontology>
+)
