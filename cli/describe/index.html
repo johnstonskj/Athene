@@ -201,8 +201,10 @@ Arguments:
 Options:
       --no-render              If true this will display the raw markdown without using the built-in renderer.
   -v, --verbose...             Increase logging verbosity by one level per occurance
+  -l, --skin-light             If true this will use a default light skin for the rendered markdown
       --quiet...               Decrease logging verbosity by one level per occurance
   -s, --skin-file &lt;SKIN_FILE&gt;  Name of a JSON file containing a termimad serialized skin file [env: TERMIMAD_SKIN_FILE=]
+  -d, --skin-dark              If true his will use a default dark skin for the rendered markdown
       --color &lt;WHEN&gt;           Controls when to use color [default: auto] [possible values: auto, always, never]
   -h, --help                   Print help
 </code></pre>
@@ -247,8 +249,14 @@ trademark and document use rules apply.
 </code></pre>
 <h2 id="no-render-option"><a class="header" href="#no-render-option">No-Render Option</a></h2>
 <p>TBD</p>
-<h2 id="skin-file-option"><a class="header" href="#skin-file-option">Skin-File Option</a></h2>
+<h2 id="skin-options"><a class="header" href="#skin-options">Skin Options</a></h2>
 <p>TBD</p>
+<ul>
+<li><code>skin-file</code> (-s);</li>
+<li><code>skin-light</code>;</li>
+<li><code>skin-dark</code>;</li>
+</ul>
+<h3 id="example-skin-file"><a class="header" href="#example-skin-file">Example Skin File</a></h3>
 <pre><code class="language-json">{
   "bold": "Yellow Bold",
   "italic": "Magenta rgb(30, 30, 40) Italic Underlined OverLined",
